@@ -1,0 +1,13 @@
+{
+  "name": "qazaq-map",
+  "version": "1.0.0",
+  "description": "QazaqMap — локальная карта Казахстана с определением геолокации, аналитикой по городам и уведомлениями в Telegram",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
