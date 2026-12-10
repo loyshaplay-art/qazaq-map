@@ -1,0 +1,540 @@
+:root {
+  --kz-cyan: #00afca;
+  --kz-cyan-dark: #008ca3;
+  --kz-gold: #fec50c;
+  --bg-surface: #ffffff;
+  --text-main: #1f2937;
+  --text-muted: #6b7280;
+  --border-soft: rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.14);
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text-main);
+  overflow: hidden;
+  background: #e5eef2;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Верхняя панель поиска и городов */
+.top-ui {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 900;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.search-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 410px;
+  max-width: 100%;
+  background: var(--bg-surface);
+  border-radius: 28px;
+  padding: 6px 12px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-soft);
+  pointer-events: auto;
+}
+
+.brand-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--kz-cyan) 0%, #0284c7 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kz-sun {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--kz-gold);
+  box-shadow: 0 0 0 3px rgba(254, 197, 12, 0.35);
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: var(--kz-cyan-dark);
+  white-space: nowrap;
+}
+
+.divider-v {
+  width: 1px;
+  height: 22px;
+  background: #e5e7eb;
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-form input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+  background: transparent;
+}
+
+.search-form input::placeholder {
+  color: #9ca3af;
+}
+
+.icon-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.icon-btn:hover {
+  background: #f3f4f6;
+  color: var(--text-main);
+}
+
+.search-submit {
+  color: var(--kz-cyan-dark);
+}
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: var(--bg-surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-soft);
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 950;
+}
+
+.search-result-item {
+  padding: 10px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background 0.12s;
+}
+
+.search-result-item:last-child {
+  border-bottom: none;
+}
+
+.search-result-item:hover {
+  background: #f0f9ff;
+}
+
+.search-result-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.search-result-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Быстрые города */
+.city-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  max-width: calc(100vw - 460px);
+  padding: 4px 2px;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+
+.city-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  border: 1px solid var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.chip:hover {
+  background: #f0f9ff;
+  border-color: var(--kz-cyan);
+}
+
+.chip.active {
+  background: var(--kz-cyan);
+  color: #fff;
+  border-color: var(--kz-cyan);
+}
+
+/* Статус-плашка геолокации */
+.geo-toast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 880;
+  background: rgba(17, 24, 39, 0.88);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.25s ease;
+}
+
+.pulse-dot-sm {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kz-gold);
+  animation: pulse 1.6s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(254, 197, 12, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(254, 197, 12, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(254, 197, 12, 0); }
+}
+
+/* Карточка места */
+.info-card {
+  position: fixed;
+  left: 16px;
+  bottom: 68px;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  background: var(--bg-surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-soft);
+  z-index: 890;
+  padding: 16px;
+}
+
+.info-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.info-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kz-cyan-dark);
+  background: #e0f7fa;
+  padding: 3px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.info-card h2 {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.place-subtitle {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.meta-label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.meta-value {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-primary, .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+  transition: transform 0.1s, background 0.15s;
+}
+
+.btn-primary {
+  background: var(--kz-cyan);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--kz-cyan-dark);
+}
+
+.btn-secondary {
+  background: #f1f5f9;
+  color: var(--text-main);
+}
+
+.btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+/* Переключатель слоёв */
+.layers-control {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 890;
+  display: flex;
+  background: var(--bg-surface);
+  padding: 4px;
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-soft);
+  gap: 4px;
+}
+
+.layer-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.layer-btn.active {
+  background: var(--kz-cyan);
+  color: #fff;
+}
+
+/* Кнопки справа снизу */
+.map-controls {
+  position: fixed;
+  right: 16px;
+  bottom: 24px;
+  z-index: 890;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fab-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s;
+}
+
+.fab-btn:hover {
+  background: #f8fafc;
+}
+
+.primary-fab {
+  color: var(--kz-cyan-dark);
+}
+
+.zoom-group {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-soft);
+}
+
+.zoom-group .fab-btn {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.zoom-group .fab-btn:first-child {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* Баннер повторного запроса геолокации */
+.geo-prompt-banner {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 990;
+  width: 520px;
+  max-width: calc(100vw - 24px);
+  background: var(--bg-surface);
+  border-radius: 20px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-lg);
+  border: 2px solid var(--kz-cyan);
+}
+
+.geo-prompt-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.geo-prompt-icon {
+  font-size: 24px;
+}
+
+.geo-prompt-content p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.geo-prompt-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Кастомная синяя точка геолокации в стиле Google Карт */
+.user-gps-marker {
+  width: 20px;
+  height: 20px;
+  background: #1a73e8;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(26, 115, 232, 0.25), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 900px) {
+  .city-chips {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .top-ui {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    gap: 8px;
+  }
+
+  .info-card {
+    left: 10px;
+    bottom: 62px;
+    width: calc(100vw - 80px);
+    padding: 12px;
+  }
+
+  .layers-control {
+    left: 10px;
+    bottom: 10px;
+  }
+
+  .map-controls {
+    right: 10px;
+    bottom: 14px;
+  }
+}

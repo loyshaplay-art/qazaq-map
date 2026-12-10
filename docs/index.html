@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>QazaqMap — Карта Казахстана</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Верхняя панель поиска в стиле Google Карт -->
+  <header class="top-ui">
+    <div class="search-shell">
+      <div class="brand-badge" title="QazaqMap — Карта Казахстана">
+        <span class="kz-sun"></span>
+      </div>
+      <div class="brand-name">QazaqMap</div>
+      <div class="divider-v"></div>
+      <form id="search-form" class="search-form" autocomplete="off">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Поиск мест и адресов в Казахстане..."
+          aria-label="Поиск мест в Казахстане"
+        >
+        <button id="clear-search-btn" type="button" class="icon-btn hidden" title="Очистить">✕</button>
+        <button type="submit" class="icon-btn search-submit" title="Найти">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+        </button>
+      </form>
+      <div id="search-results" class="search-results hidden"></div>
+    </div>
+
+    <!-- Быстрые города Казахстана -->
+    <nav class="city-chips" aria-label="Города Казахстана">
+      <button class="chip" data-city="Алматы" data-lat="43.238949" data-lng="76.889709" data-zoom="12">Алматы</button>
+      <button class="chip" data-city="Астана" data-lat="51.169392" data-lng="71.449074" data-zoom="12">Астана</button>
+      <button class="chip" data-city="Шымкент" data-lat="42.3417" data-lng="69.5901" data-zoom="12">Шымкент</button>
+      <button class="chip" data-city="Караганда" data-lat="49.8047" data-lng="73.1094" data-zoom="12">Караганда</button>
+      <button class="chip" data-city="Актобе" data-lat="50.2839" data-lng="57.1670" data-zoom="12">Актобе</button>
+      <button class="chip" data-city="Атырау" data-lat="47.1164" data-lng="51.8833" data-zoom="12">Атырау</button>
+      <button class="chip" data-city="Актау" data-lat="43.6532" data-lng="51.1975" data-zoom="12">Актау</button>
+      <button class="chip" data-city="Тараз" data-lat="42.9000" data-lng="71.3667" data-zoom="12">Тараз</button>
+      <button class="chip" data-city="Павлодар" data-lat="52.2873" data-lng="76.9674" data-zoom="12">Павлодар</button>
+      <button class="chip" data-city="Усть-Каменогорск" data-lat="49.9483" data-lng="82.6278" data-zoom="12">Усть-Каменогорск</button>
+      <button class="chip" data-city="Туркестан" data-lat="43.2973" data-lng="68.2518" data-zoom="13">Туркестан</button>
+    </nav>
+  </header>
+
+  <!-- Статус определения местоположения -->
+  <div id="geo-toast" class="geo-toast">
+    <span class="pulse-dot-sm"></span>
+    <span id="geo-toast-text">Определяем ваше местоположение...</span>
+  </div>
+
+  <!-- Карточка информации о текущей точке / пользователе -->
+  <aside id="info-card" class="info-card">
+    <div class="info-card-header">
+      <div>
+        <div class="info-badge" id="location-source-badge">Казахстан · IP</div>
+        <h2 id="place-title">Определение локации...</h2>
+      </div>
+      <button id="toggle-card-btn" class="icon-btn" title="Свернуть">▾</button>
+    </div>
+    <div class="info-card-body" id="info-card-body">
+      <p id="place-subtitle" class="place-subtitle">Ожидаем разрешение геолокации в браузере или определяем город по IP.</p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Координаты</span>
+          <span class="meta-value" id="place-coords">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">IP / Город</span>
+          <span class="meta-value" id="place-ip-city">—</span>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button id="locate-btn-card" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+            <circle cx="12" cy="12" r="7"></circle>
+          </svg>
+          Уточнить по GPS
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Переключатель слоёв (слева снизу) -->
+  <div class="layers-control">
+    <button class="layer-btn active" data-layer="standard">Карта</button>
+    <button class="layer-btn" data-layer="satellite">Спутник</button>
+    <button class="layer-btn" data-layer="dark">Тёмная</button>
+  </div>
+
+  <!-- Кнопки управления картой (справа снизу) -->
+  <div class="map-controls">
+    <button id="my-location-fab" class="fab-btn primary-fab" title="Моё местоположение">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+        <circle cx="12" cy="12" r="7"></circle>
+      </svg>
+    </button>
+    <div class="zoom-group">
+      <button id="zoom-in-btn" class="fab-btn" title="Приблизить">+</button>
+      <button id="zoom-out-btn" class="fab-btn" title="Отдалить">−</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно повторного запроса, если доступ не выдан -->
+  <div id="geo-prompt-banner" class="geo-prompt-banner hidden">
+    <div class="geo-prompt-content">
+      <div class="geo-prompt-icon">📍</div>
+      <div>
+        <strong>Разрешите доступ к местоположению</strong>
+        <p>Чтобы показать вас на карте QazaqMap с точностью до улицы, нажмите «Разрешить» в браузере.</p>
+      </div>
+      <div class="geo-prompt-actions">
+        <button id="retry-geo-btn" class="btn-primary">Разрешить геолокацию</button>
+        <button id="dismiss-geo-btn" class="btn-secondary">Остаться по IP</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
